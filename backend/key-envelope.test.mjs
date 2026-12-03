@@ -7,6 +7,7 @@ import { webcrypto } from "node:crypto";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { createServer } from "./app.mjs";
+import { buildSystemPrompt } from "./harness.mjs";
 import { communicate } from "./communicate.mjs";
 import { panelPublicKey } from "./key-envelope.mjs";
 
@@ -73,5 +74,5 @@ test("different server instances share one private key; app-only encrypted saves
   assert.equal((await save({})).structuredContent.prompt,newPrompt);
   assert.equal((await save({promptOverride:null})).structuredContent.prompt,state.defaultPrompt);
   await communicate(material);
-  assert.deepEqual(prompts,[newPrompt,state.defaultPrompt]);
+  assert.deepEqual(prompts, [newPrompt, state.defaultPrompt].map(buildSystemPrompt));
 });

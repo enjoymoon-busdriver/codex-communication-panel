@@ -1,5 +1,5 @@
-import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import { access, mkdir, readFile, rm } from "node:fs/promises";
+import { atomicWrite } from "./atomic-write.mjs";
 import { join } from "node:path";
 import { z } from "zod";
 import { panelPublicKey, unwrapCredential } from "./key-envelope.mjs";
@@ -20,13 +20,6 @@ const input = {enabled:z.boolean(),provider:z.enum(providers),models:modelsSchem
   promptOverride:z.string().trim().min(1).max(32000).nullable().optional(),
 };
 const appOnly = {ui:{resourceUri:uri,visibility:["app"]}};
-async function atomicWrite(path, text) {
-  const temp = path + "." + randomUUID();
-  try {
-    await writeFile(temp, text, {mode:0o600, flag:"wx"});
-    await rename(temp, path);
-  } finally { await rm(temp, {force:true}); }
-}
 async function state() {
   const dir = settingsDir();
   const {enabled, provider, models, customBaseUrl, promptOverride} = await readSettings(dir);

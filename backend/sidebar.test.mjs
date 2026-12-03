@@ -24,6 +24,10 @@ test("local HTTP discovers both sidebar entrypoints and app-only settings; stora
   const client=new Client({name:"test-client",version:"0.1"});
   await client.connect(new StreamableHTTPClientTransport(url));t.after(()=>client.close());
   const {tools}=await client.listTools();
+  const compose = tools.find(tool => tool.name === "compose_reply");
+  assert.deepEqual(compose.inputSchema.required, ["question"]);
+  assert.deepEqual(compose.inputSchema.properties.scene.enum, ["casual","engineering","analysis"]);
+  assert.equal(compose.inputSchema.properties.done.type, "array");
   const open=tools.find(tool=>tool.name==="open_communication_panel");
   assert.deepEqual(open._meta["openai/ui"].entrypoints,[{type:"global"},{type:"thread"}]);
   const uri=open._meta.ui.resourceUri;
